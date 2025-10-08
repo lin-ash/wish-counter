@@ -1,5 +1,5 @@
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
-import type { Wish } from "../types";
+import type { Wish } from "../types/wish";
 
 interface StatsChartProps {
     wishes: Wish[];

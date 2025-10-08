@@ -1,6 +1,6 @@
 // src/App.tsx
 import React, { useState } from "react";
-import type { Wish } from "./types";
+import type { Wish } from "./types/wish";
 import { WishImporter } from "./components/WishImporter";
 import { calculatePity } from "./utils/pity";
 
@@ -40,7 +40,7 @@ function App() {
                   <td className="border px-2 py-1">{wish.name}</td>
                   <td className="border px-2 py-1">{wish.rarity}★</td>
                   <td className="border px-2 py-1">{wish.banner}</td>
-                  <td className="border px-2 py-1">{new Date(wish.date).toLocaleString()}</td>
+                  <td className="border px-2 py-1">{wish.time}</td>
                 </tr>
               ))}
             </tbody>

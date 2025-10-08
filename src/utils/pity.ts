@@ -1,5 +1,5 @@
 // src/utils/pity.ts
-import type { Wish, BannerStats } from "../types";
+import type { Wish, BannerStats } from "../types/wish";
 
 export const calculatePity = (wishes: Wish[]): BannerStats => {
   let totalPulls = wishes.length;
