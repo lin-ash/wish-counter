@@ -1,12 +1,8 @@
 import React, { useState } from "react";
 import type { Wish } from "../types/wish";
-import { supabase } from "../lib/supabase"; // make sure you have this configured
+import { supabase } from "../lib/supabase";
 
-interface Props {
-  onWishesImported: (wishes: Wish[]) => void;
-}
-
-export const WishImporter: React.FC<Props> = ({ onWishesImported }) => {
+export const WishImporter: React.FC<Props> = ({ onUidExtracted }) => {
   const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -18,6 +14,7 @@ export const WishImporter: React.FC<Props> = ({ onWishesImported }) => {
       try {
         const json = JSON.parse(event.target?.result as string);
 
+        // Validate format
         if (!json.list || !Array.isArray(json.list)) {
           throw new Error("Invalid format — no 'list' field found.");
         }
@@ -35,11 +32,8 @@ export const WishImporter: React.FC<Props> = ({ onWishesImported }) => {
           type: item.item_type.toLowerCase() === "weapon" ? "weapon" : "character",
           rarity: parseInt(item.rank_type, 10),
           banner: mapBannerType(item.gacha_type),
-          date: item.time,
+          time: item.time,
         }));
-
-        // Call your callback so local state still updates
-        onWishesImported(wishes);
 
         // ----- SUPABASE STORAGE -----
         // Upsert user info
@@ -59,7 +53,6 @@ export const WishImporter: React.FC<Props> = ({ onWishesImported }) => {
           type: w.type,
           rarity: w.rarity,
           banner: w.banner,
-          gacha_type: w.banner, // optional: keep banner type if you want
           time: w.time,
         }));
 
@@ -68,6 +61,9 @@ export const WishImporter: React.FC<Props> = ({ onWishesImported }) => {
 
         setError(null);
         alert("Wishes uploaded successfully!");
+
+        // ✅ Pass UID back to parent (App.tsx)
+        onUidExtracted(uid);
       } catch (err) {
         console.error(err);
         setError("Failed to parse or upload JSON. Make sure it's a valid UIGF export file.");
@@ -77,7 +73,6 @@ export const WishImporter: React.FC<Props> = ({ onWishesImported }) => {
     reader.readAsText(file);
   };
 
-  // convert gacha_type to banner name
   const mapBannerType = (gachaType: string) => {
     switch (gachaType) {
       case "100":
