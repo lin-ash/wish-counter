@@ -2,7 +2,7 @@
 export interface ImportedWish {
     id: string;
     name: string;
-    rank_type: string; // "5" or "4"
+    rank_type: string;
     time: string;
     gacha_type: string;
 }

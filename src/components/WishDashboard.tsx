@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { UserSearch } from "./UserSearch";
 import { supabase } from "../lib/supabase";
+import { calculatePityFor5Star } from "../utils/helper";
+import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 export const WishDashboard = () => {
   const [uid, setUid] = useState<string | null>(null);
@@ -12,7 +14,6 @@ export const WishDashboard = () => {
     setError(null);
     setWishes([]);
   
-    // Fetch user to confirm they exist
     const { data: user, error: userError } = await supabase
       .from("users")
       .select("*")
@@ -41,10 +42,18 @@ export const WishDashboard = () => {
     setWishes(wishesData || []);
   };
   
+  const pieData = [
+    { name: "5★", value: wishes.filter((w) => w.rarity === 5).length },
+    { name: "4★", value: wishes.filter((w) => w.rarity === 4).length },
+    { name: "3★", value: wishes.filter((w) => w.rarity === 3).length },
+  ]
+
+  const COLORS = ["#FFA500", "#C266FF", "#66A3FF"]; // 5★, 4★, 3★
+  const pityData = calculatePityFor5Star(wishes);
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-4">Wish Dashboard</h1>
+      <h1 className="text-2xl font-bold mb-4">Wish Dashboard</h1>  
 
       <UserSearch onSearch={fetchUserData} />
 
@@ -55,26 +64,46 @@ export const WishDashboard = () => {
           <h2 className="text-xl font-semibold mb-2">
             Wish History for UID {uid}
           </h2>
-          <table className="table-auto border-collapse border border-gray-300 w-full">
-            <thead>
-              <tr className="bg-gray-200">
-                <th className="border px-2 py-1">Name</th>
-                <th className="border px-2 py-1">Rarity</th>
-                <th className="border px-2 py-1">Banner</th>
-                <th className="border px-2 py-1">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {wishes.map((wish) => (
-                <tr key={wish.id}>
-                  <td className="border px-2 py-1">{wish.name}</td>
-                  <td className="border px-2 py-1">{wish.rarity}★</td>
-                  <td className="border px-2 py-1">{wish.banner}</td>
-                  <td className="border px-2 py-1">{wish.time}</td>
-                </tr>
+
+          {/* Pie Chart */}
+          <div className="h-64 w-full">
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={100}
+                  label
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Pity */}
+          <div className="bg-gray-100 p-4 rounded-lg">
+            <h3 className="font-semibold mb-2 text-lg">5★ Pity Analysis</h3>
+            <ul className="list-disc ml-5">
+              {pityData.map((p, i) => (
+                <li key={i}>
+                  <strong>{p.name}</strong> — pulled after{" "}
+                  <span className="text-blue-600">{p.pulls} pulls</span> on{" "}
+                  <span className="text-gray-600">{p.date}</span>
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+          </div>
         </div>
       )}
     </div>
